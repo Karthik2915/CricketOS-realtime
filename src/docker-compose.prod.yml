@@ -1,0 +1,39 @@
+# Production-style stack: one app container (API + web + realtime) and a single-node MongoDB replica set
+# (replica set is required: auction settlement uses transactions).
+# Usage: cp .env.example .env  # then set real secrets
+#        docker compose -f docker-compose.prod.yml up -d --build
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    init: true
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+    security_opt: ["no-new-privileges:true"]
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes: ["mongo-data:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try{rs.status().ok}catch(e){rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok}"]
+      interval: 5s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    logging: *logging
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    stop_grace_period: 15s
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/cricketos?replicaSet=rs0
+      TRUST_PROXY: "1"
+    # Bound to loopback: expose it through your TLS reverse proxy, never directly. Use "4000:4000" only on a private network.
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+volumes:
+  mongo-data:

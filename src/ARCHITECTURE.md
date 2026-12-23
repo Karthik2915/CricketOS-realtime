@@ -1,0 +1,6 @@
+# Architecture
+Monorepo (npm workspaces). The scoring engine is a pure function library: `applyDelivery(state, input, rules) -> {state, event}`. The server rebuilds innings state by replaying non-voided ledger entries, writes the next event with a unique `(matchId, inningsNo, seq)` index (concurrent writers cannot interleave), bumps `Match.version` and broadcasts over Socket.IO rooms `match:<id>` and `auction:<id>`. Rooms are read-only; all writes use authenticated REST.
+Performance note: replaying the whole innings per event is fine at cricket scale (hundreds of events); `Innings.state` caches the latest state.
+
+## Seasons
+A league is a `League` plus its seasons: `Tournament` documents sharing a `leagueId`, numbered by `seasonNo` and chained by `previousSeasonId`. Finished seasons are frozen into `HistoricalPerformance` (one row per player per season; rows typed in by hand are never overwritten). Every season page shows previous/next buttons; the newest season gives its organizer "Create next season", which copies the league settings and starts a draft with empty squads. When that season's auction runs, each lot shows the player's earlier seasons, awards and titles, read from `HistoricalPerformance` by `playerHistoryByName` in `seasonService.ts`.

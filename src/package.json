@@ -1,0 +1,25 @@
+{
+  "name": "cricketos",
+  "private": true,
+  "version": "0.2.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @cricketos/server",
+    "dev:web": "npm run dev -w @cricketos/web",
+    "build": "npm run build -w @cricketos/scoring-engine && npm run build -w @cricketos/server && npm run build -w @cricketos/web",
+    "start": "npm run start -w @cricketos/server",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build -w @cricketos/scoring-engine && tsc --noEmit -p apps/server && tsc --noEmit -p apps/web",
+    "seed": "npm run seed -w @cricketos/server",
+    "audit:prod": "npm audit --omit=dev",
+    "build:vercel": "npm run build -w @cricketos/scoring-engine && npm run build -w @cricketos/server && VITE_REALTIME=poll npm run build -w @cricketos/web",
+    "db:indexes": "npm run db:indexes -w @cricketos/server"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "type": "module"
+}

@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body { padding-bottom: env(safe-area-inset-bottom); }
+
+/* Touch devices: no 300 ms double-tap-zoom delay on buttons, no grey tap flash, dynamic viewport height on mobile browsers. */
+button, a, [role='button'], select, input { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; overflow-x: hidden; }

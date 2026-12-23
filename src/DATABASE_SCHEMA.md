@@ -1,0 +1,2 @@
+# Database
+Collections are defined in `apps/server/src/models.ts`: User, Player (canonical identity), Tournament, Team, HistoricalPerformance (immutable prior-tournament stat snapshots), Invitation, Match, Innings, BallEvent (append-only), Auction, Bid, PurseLedger, AuditLog. Key unique indexes: BallEvent(matchId,inningsNo,seq), BallEvent(matchId,idempotencyKey), Innings(matchId,inningsNo), Team(tournamentId,name), Match.fixtureKey, Invitation.tokenHash.
